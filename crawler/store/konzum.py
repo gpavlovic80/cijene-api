@@ -73,7 +73,6 @@ class KonzumCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MALOPRODAJNA CIJENA",
         "CIJENA ZA JEDINICU MJERE",
-        "SIDRENA CIJENA NA 2.5.2025",
         "NAZIV PROIZVODA",
         "ŠIFRA PROIZVODA",
         "MARKA PROIZVODA",
@@ -87,6 +86,7 @@ class KonzumCrawler(BaseCrawler):
         "KATEGORIJA PROIZVODA",
         "MPC ZA VRIJEME POSEBNOG OBLIKA PRODAJE",
         "NAJNIŽA CIJENA U POSLJEDNIH 30 DANA",
+        "SIDRENA CIJENA NA 2.5.2025",
     ]
 
     ADDRESS_PATTERN = re.compile(r"(.*) (\d{5}) (.*)")
