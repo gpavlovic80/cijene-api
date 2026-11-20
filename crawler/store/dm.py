@@ -28,11 +28,34 @@ class DmCrawler(BaseCrawler):
     STORE_ID = "all"
     STORE_NAME = "DM"
 
-    # Not used — parse_excel detects the header row and reads columns by its
-    # own normalized names, so the shared map-driven parser never runs here.
-    PRICE_MAP = {}
-    FIELD_MAP = {}
-    REQUIRED_COLUMNS = []
+    # Used only for the CSV list (since 2026-11-17). The Excel list is read by
+    # parse_excel, which detects the header row by its own normalized names.
+    PRICE_MAP = {
+        "price": ("maloprodajna cijena", False),
+        "unit_price": ("cijena za jedinicu mjere", False),
+    }
+    FIELD_MAP = {
+        "product": ("naziv", True),
+        "product_id": ("šifra", True),
+        "brand": ("marka", False),
+        "quantity": ("neto količina", False),
+        "unit": ("jedinica mjere", False),
+        "barcode": ("barkod", False),
+        "category": ("kategorija proizvoda", False),
+    }
+    REQUIRED_COLUMNS = [
+        "naziv",
+        "šifra",
+        "maloprodajna cijena",
+        "cijena za jedinicu mjere",
+        "barkod",
+    ]
+    OPTIONAL_COLUMNS = [
+        "marka",
+        "neto količina",
+        "jedinica mjere",
+        "kategorija proizvoda",
+    ]
 
     def parse_date_from_title(self, title: str) -> datetime.date:
         """
@@ -47,7 +70,12 @@ class DmCrawler(BaseCrawler):
         # Match date in format DD.MM.YYYY where D or M can be single-digit
         date_match = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", title)
         if not date_match:
-            raise ValueError(f"Could not extract date from title: {title}")
+            # Since 2026-11-17: "..._ROBA_1_20261117_1034" (YYYYMMDD_HHMM)
+            compact = re.search(r"_(\d{4})(\d{2})(\d{2})_\d{4}$", title)
+            if not compact:
+                raise ValueError(f"Could not extract date from title: {title}")
+            year, month, day = map(int, compact.groups())
+            return datetime.date(year, month, day)
 
         day, month, year = map(int, date_match.groups())
         return datetime.date(year, month, day)
@@ -271,14 +299,16 @@ class DmCrawler(BaseCrawler):
         excel_url = self.find_excel_url(content, date)
         logger.info(f"Found Excel file URL: {excel_url}")
 
-        # Download Excel file
         with TemporaryFile(mode="w+b") as temp_file:
             self.fetch_binary(excel_url, temp_file)
             temp_file.seek(0)
             excel_data = temp_file.read()
 
-        # Parse Excel file
-        products = self.parse_excel(excel_data)
+        if excel_url.lower().endswith(".csv"):
+            text = excel_data.decode("utf-8-sig")
+            products = self.parse_csv(text, delimiter=";")
+        else:
+            products = self.parse_excel(excel_data)
 
         if not products:
             logger.warning(f"No products found for date {date}")
