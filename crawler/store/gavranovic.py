@@ -59,7 +59,6 @@ class GavranovicCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "Maloprodajna cijena",
         "Cijena za jedinicu mjere",
-        ["Sidrena cijena na 2.5.2025", "Sidrena cijena na 10.09.2026"],
         "Naziv proizvoda",
         "Šifra proizvoda",
         "Marka proizvoda",
@@ -77,6 +76,7 @@ class GavranovicCrawler(BaseCrawler):
         "Najniža cijena u poslj.30 dana",
         "Naziv posebnog oblika prodaje",
         "Dostupnost",
+        ["Sidrena cijena na 2.5.2025", "Sidrena cijena na 10.09.2026"],
     ]
 
     def get_csv_urls(

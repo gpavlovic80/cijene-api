@@ -92,7 +92,6 @@ class BrankaCrawler(BaseCrawler):
 
     REQUIRED_COLUMNS = [
         "MPC",
-        "SIDRENA_CIJENA_NA_02_05_25",
         "SIFRA",
         "NAZIV",
         "MARKA",
@@ -103,6 +102,7 @@ class BrankaCrawler(BaseCrawler):
     OPTIONAL_COLUMNS = [
         "NETO_KOLICINA",
         "NAZIV_KATEGORIJE",
+        "SIDRENA_CIJENA_NA_02_05_25",
     ]
 
     def parse_index(self, content: str) -> list[str]:

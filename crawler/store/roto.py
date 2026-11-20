@@ -46,7 +46,6 @@ class RotoCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MPC",
         "Cijena za jedinicu mjere",
-        "sidrena cijena na 2.5.2025.",
         "Naziv artikla",
         "ŠIFRA ARTIKLA",
         "BRAND",
@@ -60,6 +59,7 @@ class RotoCrawler(BaseCrawler):
         "Kategorija proizvoda",
         "MPC za vrijeme posebnog oblika prodaje",
         "Najniža cijena u posljednjih 30 dana",
+        "sidrena cijena na 2.5.2025.",
     ]
 
     def get_csv_urls(self, soup: BeautifulSoup, date: datetime.date) -> list[str]:

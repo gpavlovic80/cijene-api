@@ -120,7 +120,6 @@ class StanicCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MP cijena",
         "Cijena za jedinicu mjere",
-        "Sidrena cijena na dan",
         "Naziv",
         "Šifra",
         "Barkod",
@@ -134,6 +133,7 @@ class StanicCrawler(BaseCrawler):
         "Kategorija proizvoda",
         "MPC u vrij. pos. obl. prodaje",
         "Najniža cijena 30 dana",
+        "Sidrena cijena na dan",
     ]
 
     def _list_drive_folder(self, folder_id: str, api_key: str) -> list[dict]:

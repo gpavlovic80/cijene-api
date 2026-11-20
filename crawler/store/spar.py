@@ -100,7 +100,6 @@ class SparCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MPC (EUR)",
         "cijena za jedinicu mjere (EUR)",
-        "sidrena cijena na 2.5.2025. (EUR)",
         "barkod",
         "naziv",
         "šifra",
@@ -114,6 +113,7 @@ class SparCrawler(BaseCrawler):
         "kategorija proizvoda",
         "MPC za vrijeme posebnog oblika prodaje (EUR)",
         "Najniža cijena u posljednjih 30 dana (EUR)",
+        "sidrena cijena na 2.5.2025. (EUR)",
     ]
 
     # Required to detect text encoding

@@ -60,7 +60,6 @@ class BosoCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MPC",
         "cijena za jedinicu mjere",
-        "sidrena cijena na 2.5.2025",
         "šifra",
         "naziv",
         "marka",
@@ -76,6 +75,7 @@ class BosoCrawler(BaseCrawler):
         "MPC za vrijeme posebnog oblika prodaje",
         "dostupno",
         "Naziv posebnog oblika prodaje",
+        "sidrena cijena na 2.5.2025",
     ]
 
     # Date pattern for parsing dates from CSV filenames and HTML

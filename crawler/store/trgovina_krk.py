@@ -64,11 +64,6 @@ class TrgovinaKrkCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "Maloprodajna cijena",
         "Cijena za jedinicu mjere",
-        [
-            "Sidrena cijena na 2.5.2025",
-            "Sidrena cijena na 10.09.2026",
-            "Sidrena cijena",
-        ],
         "Naziv proizvoda",
         "Šifra proizvoda",
         "Marka proizvoda",
@@ -86,6 +81,11 @@ class TrgovinaKrkCrawler(BaseCrawler):
         "Najniža cijena u poslj.30 dana",
         "Naziv posebnog oblika prodaje",
         "Dostupnost",
+        [
+            "Sidrena cijena na 2.5.2025",
+            "Sidrena cijena na 10.09.2026",
+            "Sidrena cijena",
+        ],
     ]
 
     def get_all_products(self, date: datetime.date) -> List[Store]:

@@ -35,40 +35,44 @@ class LidlCrawler(BaseCrawler):
 
     ANCHOR_PRICE_COLUMN = "Sidrena_cijena_na_02.05.2025"
     PRICE_MAP = {
-        "price": ("MALOPRODAJNA_CIJENA", False),
-        "unit_price": ("CIJENA_ZA_JEDINICU_MJERE", False),
+        "price": (["MALOPRODAJNA_CIJENA", "MALOPRODAJNA_CIJENA_ROBE"], False),
+        "unit_price": (
+            ["CIJENA_ZA_JEDINICU_MJERE", "CIJENA_ZA_JEDINICIN_MJERE_ROBE"], False
+        ),
         "special_price": ("MPC_ZA_VRIJEME_POSEBNOG_OBLIKA_PRODAJE", False),
         "anchor_price": (ANCHOR_PRICE_COLUMN, False),
-        "best_price_30": ("NAJNIZA_CIJENA_U_POSLJ._30_DANA", False),
+        "best_price_30": (
+            ["NAJNIZA_CIJENA_U_POSLJ._30_DANA", "NAJNIZA_CIJENA_U_POSLJ_30_DANA"], False
+        ),
     }
 
     FIELD_MAP = {
-        "product": ("NAZIV", False),
-        "product_id": ("ŠIFRA", True),
-        "brand": ("MARKA", False),
-        "quantity": ("NETO_KOLIČINA", False),
+        "product": (["NAZIV", "NAZIV_ROBE"], False),
+        "product_id": (["ŠIFRA", "SIFRA_ROBE"], True),
+        "brand": (["MARKA", "MARKA_ROBE"], False),
+        "quantity": (["NETO_KOLIČINA", "NETO_KOLICINA"], False),
         "unit": ("JEDINICA_MJERE", False),
-        "barcode": ("BARKOD", False),
+        "barcode": (["BARKOD", "BARKOD_ROBE", "EAN_BARKOD_ROBE"], False),
         "category": ("KATEGORIJA_PROIZVODA", False),
     }
 
     REQUIRED_COLUMNS = [
-        "MALOPRODAJNA_CIJENA",
-        "CIJENA_ZA_JEDINICU_MJERE",
-        "Sidrena_cijena_na_02.05.2025",
-        "NAZIV",
-        "ŠIFRA",
-        "MARKA",
+        ["MALOPRODAJNA_CIJENA", "MALOPRODAJNA_CIJENA_ROBE"],
+        ["CIJENA_ZA_JEDINICU_MJERE", "CIJENA_ZA_JEDINICIN_MJERE_ROBE"],
+        ["NAZIV", "NAZIV_ROBE"],
+        ["ŠIFRA", "SIFRA_ROBE"],
+        ["MARKA", "MARKA_ROBE"],
         "JEDINICA_MJERE",
-        "BARKOD",
+        ["BARKOD", "BARKOD_ROBE"],
     ]
 
     # Not required by NN 101/2026, so the chain may drop them when it switches.
     OPTIONAL_COLUMNS = [
-        "NETO_KOLIČINA",
+        ["NETO_KOLIČINA", "NETO_KOLICINA"],
         "KATEGORIJA_PROIZVODA",
         "MPC_ZA_VRIJEME_POSEBNOG_OBLIKA_PRODAJE",
-        "NAJNIZA_CIJENA_U_POSLJ._30_DANA",
+        ["NAJNIZA_CIJENA_U_POSLJ._30_DANA", "NAJNIZA_CIJENA_U_POSLJ_30_DANA"],
+        "Sidrena_cijena_na_02.05.2025",
     ]
 
     ADDRESS_PATTERN = re.compile(

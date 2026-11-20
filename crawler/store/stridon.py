@@ -39,7 +39,6 @@ class StridonCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MALOPRODAJNA_CIJENA",
         "CIJENA_ZA_JEDINICU_MJERE",
-        "SIDRENA_CIJENA_02_05_25",
         "NAZIV_PROIZVODA",
         "SIFRA_PROIZVODA",
         "MARKA",
@@ -53,6 +52,7 @@ class StridonCrawler(BaseCrawler):
         "KATEGORIJA",
         "MPC_POSEBNI_OBLIK_PRODAJE",
         "NAJNIZA_CIJENA_ZADNJI_30_DANA",
+        "SIDRENA_CIJENA_02_05_25",
     ]
 
     def parse_index(self, content: str) -> list[str]:

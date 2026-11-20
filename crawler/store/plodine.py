@@ -61,7 +61,6 @@ class PlodineCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         ["Maloprodajna cijena", "MPC"],
         "Cijena po JM",
-        ["Sidrena cijena na 2.5.2025", "Sidrena cijena"],
         "Naziv proizvoda",
         "Sifra proizvoda",
         "Marka proizvoda",
@@ -76,6 +75,7 @@ class PlodineCrawler(BaseCrawler):
         "Najniza cijena u poslj. 30 dana",
         "Naziv posebnog oblika prodaje",
         "Dostupno nedostupno",
+        ["Sidrena cijena na 2.5.2025", "Sidrena cijena"],
     ]
 
     def get_index(self, date: datetime.date) -> str:

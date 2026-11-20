@@ -47,7 +47,6 @@ class KauflandCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "maloprod.cijena(EUR)",
         "cijena jed.mj.(EUR)",
-        "Sidrena cijena",
         "naziv proizvoda",
         "šifra proizvoda",
         "marka proizvoda",
@@ -64,6 +63,7 @@ class KauflandCrawler(BaseCrawler):
         "MPC poseb.oblik prod",
         "Najniža MPC u 30dana",
         "Dostupan/Nedostupan",
+        "Sidrena cijena",
     ]
 
     CITIES = [

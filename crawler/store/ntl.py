@@ -72,7 +72,6 @@ class NtlCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "Maloprodajna cijena",
         "Cijena za jedinicu mjere",
-        ["Sidrena cijena na 2.5.2025", "Sidrena cijena"],
         "Šifra proizvoda",
         "Barkod",
         "Naziv proizvoda",
@@ -90,6 +89,7 @@ class NtlCrawler(BaseCrawler):
         "MPC za vrijeme posebnog oblika prodaje",
         "Naziv posebnog oblika prodaje",
         "Dostupnost",
+        ["Sidrena cijena na 2.5.2025", "Sidrena cijena"],
     ]
 
     def parse_index(self, content: str) -> list[str]:

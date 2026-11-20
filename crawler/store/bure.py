@@ -76,7 +76,6 @@ class BureCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MaloprodajnaCijena",
         "CijenaZaJedinicuMjere",
-        "SidrenaCijena",
         "NazivProizvoda",
         "SifraProizvoda",
         "MarkaProizvoda",
@@ -90,6 +89,7 @@ class BureCrawler(BaseCrawler):
         "KategorijeProizvoda",
         "MaloprodajnaCijenaAkcija",
         "NajnizaCijena",
+        "SidrenaCijena",
     ]
 
     def get_zip_url(self, date: datetime.date) -> str:

@@ -53,7 +53,6 @@ class MetroCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MPC",
         "CIJENA_PO_MJERI",
-        "SIDRENA_02_05",
         "NAZIV",
         "SIFRA",
         "MARKA",
@@ -67,6 +66,7 @@ class MetroCrawler(BaseCrawler):
         "KATEGORIJA",
         "POSEBNA_PRODAJA",
         "NAJNIZA_30_DANA",
+        "SIDRENA_02_05",
     ]
 
     def parse_index(self, content: str) -> list[str]:

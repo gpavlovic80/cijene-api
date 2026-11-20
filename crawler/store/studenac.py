@@ -2,6 +2,7 @@ import datetime
 import logging
 import re
 import subprocess
+import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Generator, Optional, Tuple
@@ -49,7 +50,6 @@ class StudenacCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MaloprodajnaCijena",
         "CijenaZaJedinicuMjere",
-        "SidrenaCijena",
         "NazivProizvoda",
         "SifraProizvoda",
         "MarkaProizvoda",
@@ -63,6 +63,7 @@ class StudenacCrawler(BaseCrawler):
         "KategorijeProizvoda",
         "MaloprodajnaCijenaAkcija",
         "NajnizaCijena",
+        "SidrenaCijena",
     ]
 
     def parse_address(self, address: str) -> Tuple[str, str]:
@@ -200,6 +201,19 @@ class StudenacCrawler(BaseCrawler):
             if result.returncode != 0:
                 print(result.stdout.decode())
                 print(result.stderr.decode())
+
+            # Since 2026-11-20 the archive holds further zips, one per batch.
+            for inner in sorted(temp_path.glob("*.zip")):
+                if inner == temp_zip:
+                    continue
+                try:
+                    with zipfile.ZipFile(inner) as zf:
+                        for member in zf.infolist():
+                            if member.filename.endswith(suffix):
+                                yield member.filename, zf.read(member)
+                except zipfile.BadZipFile as e:
+                    logger.error(f"Failed to unzip {inner.name}: {e}")
+                inner.unlink()
 
             for file in temp_path.iterdir():
                 if file.suffix != suffix:

@@ -60,7 +60,6 @@ class JadrankaTrgovinaCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MALOPRODAJNA CIJENA",
         "CIJENA ZA JEDINICU MJERE",
-        "SIDRENA CIJENA NA 2.5.2025",
         "ŠIFRA PROIZVODA",
         "NAZIV PROIZVODA",
         "MARKA PROIZVODA",
@@ -74,6 +73,7 @@ class JadrankaTrgovinaCrawler(BaseCrawler):
         "KATEGORIJA PROIZVODA",
         "MPC ZA VRIJEME POSEBNOG OBLIKA PRODAJE",
         "NAJNIŽA CIJENA U POSLJEDNIH 30 DANA",
+        "SIDRENA CIJENA NA 2.5.2025",
     ]
 
     def parse_index(self, content: str) -> list[str]:

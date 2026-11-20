@@ -43,7 +43,6 @@ class EurospinCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MALOPROD.CIJENA(EUR)",
         "CIJENA_ZA_JEDINICU_MJERE",
-        "SIDRENA_CIJENA",
         "NAZIV_PROIZVODA",
         "ŠIFRA_PROIZVODA",
         "MARKA_PROIZVODA",
@@ -57,6 +56,7 @@ class EurospinCrawler(BaseCrawler):
         "KATEGORIJA_PROIZVODA",
         "MPC_POSEB.OBLIK_PROD",
         "NAJNIŽA_MPC_U_30DANA",
+        "SIDRENA_CIJENA",
     ]
 
     STORE_ID_MAP = {

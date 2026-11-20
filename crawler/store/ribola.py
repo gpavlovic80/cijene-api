@@ -77,7 +77,6 @@ class RibolaCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MaloprodajnaCijena",
         "CijenaZaJedinicuMjere",
-        "SidrenaCijena",
         "NazivProizvoda",
         "SifraProizvoda",
         "MarkaProizvoda",
@@ -91,6 +90,7 @@ class RibolaCrawler(BaseCrawler):
         "KategorijeProizvoda",
         "MaloprodajnaCijenaAkcija",
         "NajnizaCijena",
+        "SidrenaCijena",
     ]
 
     def parse_index(self, content: str) -> list[str]:

@@ -49,7 +49,6 @@ class DukatCrawler(BaseCrawler):
     REQUIRED_COLUMNS = [
         "MALOPRODAJNA CIJENA",
         "CIJENA ZA JEDINICU MJERE",
-        "SIDRENA CIJENA NA 2.5.2025",
         "NAZIV PROIZVODA",
         "ŠIFRA PROIZVODA",
         "MARKA PROIZVODA",
@@ -64,6 +63,7 @@ class DukatCrawler(BaseCrawler):
         "MPC ZA VRIJEME POSEBNOG OBLIKA PRODAJE",
         "NAJNIžA CIJENA U POSLJEDNIH 30 DANA",
         "RASPOLOŽIVOST",
+        "SIDRENA CIJENA NA 2.5.2025",
     ]
 
     LINK_PATTERN = re.compile(
