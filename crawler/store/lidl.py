@@ -34,6 +34,8 @@ class LidlCrawler(BaseCrawler):
     CSV_DATE_PATTERN = re.compile(r"_(\d{1,2})\.(\d{1,2})\.(\d{4})_")
 
     ANCHOR_PRICE_COLUMN = "Sidrena_cijena_na_02.05.2025"
+
+    BASE_UNIT_PATTERN = re.compile(r"\(\s*[\d.,]*\s*([A-Za-z]+)\.?\s*\)\s*$")
     PRICE_MAP = {
         "price": (["MALOPRODAJNA_CIJENA", "MALOPRODAJNA_CIJENA_ROBE"], False),
         "unit_price": (
@@ -132,6 +134,14 @@ class LidlCrawler(BaseCrawler):
         anchor_price = row.get(self.ANCHOR_PRICE_COLUMN, "").strip()
         if "Nije_bilo_u_prodaji" in anchor_price:
             row[self.ANCHOR_PRICE_COLUMN] = None
+
+        # Since 2026-11-20 the unit is "g (1kg)" and the quantity is in the
+        # bracketed base unit ("0,08"), instead of a ready label like "80g".
+        unit = (row.get("JEDINICA_MJERE") or "").strip()
+        quantity = (row.get("NETO_KOLICINA") or "").strip()
+        base = self.BASE_UNIT_PATTERN.search(unit)
+        if base and quantity and base.group(1).lower() in ("kg", "l"):
+            row["JEDINICA_MJERE"] = f"{quantity}{base.group(1)}"
 
         return super().parse_csv_row(row)
 
