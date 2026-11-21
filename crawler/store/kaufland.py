@@ -154,12 +154,13 @@ class KauflandCrawler(BaseCrawler):
         urls = {}
         date_str = date.strftime("_%d_%m_%Y_")
         date_str2 = date.strftime("_%d%m%Y_")
+        date_str3 = date.strftime("_%Y%m%d_")
         for item in json_data:
             label = item.get("label")
             url = item.get("path")
             if not label or not url:
                 continue
-            if date_str not in label and date_str2 not in label:
+            if date_str not in label and date_str2 not in label and date_str3 not in label:
                 continue
             urls[label] = f"{self.BASE_URL}{url}"
 

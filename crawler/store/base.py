@@ -635,6 +635,9 @@ class BaseCrawler:
         price_str = (
             price_str.replace("€", "").replace("EUR", "").replace(",", ".").strip()
         )
+        price_str = price_str.lstrip("*").strip()
+        if price_str.endswith(".-"):
+            price_str = price_str[:-2]
 
         if not price_str:
             if required:
