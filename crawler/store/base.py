@@ -153,6 +153,10 @@ class BaseCrawler:
         self._field_specs = self._compile_map(self.FIELD_MAP)
         self._bool_specs = self._compile_map(self.BOOL_MAP)
 
+        self._row_cache: dict[tuple, dict[str, Product]] = {}
+        self._fields_sets: dict[frozenset, set] = {}
+        self._prices: dict[tuple, Decimal | None] = {}
+
         self._required_specs = [
             self._names_and_keys(spec) for spec in self.REQUIRED_COLUMNS
         ]
@@ -730,7 +734,7 @@ class BaseCrawler:
         for field, names, keys, is_required in self._price_specs:
             value = next((row[key] for key in keys if key in row), None)
             try:
-                data[field] = self.parse_price(value, is_required)
+                data[field] = self.cached_price(value, is_required)
             except ValueError as err:
                 logger.warning(
                     f"Failed to parse {field} from {'/'.join(names)}: {err}",
@@ -753,21 +757,29 @@ class BaseCrawler:
         data = self.fix_product_data(data)
         return Product(**data)
 
-    @staticmethod
-    def _xml_text(elem: Any, names: list[str]) -> str:
-        """
-        Return the text of the first candidate child tag that is present.
+    def cached_price(self, value: str | None, required: bool) -> Decimal | None:
+        """parse_price, sharing one Decimal per distinct price text."""
+        key = (value, required)
+        if key not in self._prices:
+            self._prices[key] = self.parse_price(value, required)
+        return self._prices[key]
 
-        A present but empty tag yields "" and stops the search, so an empty
-        value can't fall through and read an alternative tag instead.
+    def slim(self, product: Product) -> Product:
         """
-        for name in names:
-            texts = elem.xpath(f"{name}/text()")
-            if texts:
-                return texts[0] or ""
-            if elem.xpath(name):
-                return ""
-        return ""
+        Share pydantic's per-instance set of set fields (728 bytes each)
+        between products that set the same fields. Nothing assigns to a
+        Product after parsing, so the shared set is never modified.
+        """
+        own = product.__pydantic_fields_set__
+        shared = self._fields_sets.setdefault(frozenset(own), own)
+        object.__setattr__(product, "__pydantic_fields_set__", shared)
+        return product
+
+    def drop_caches(self) -> None:
+        """Forget the parse caches once all stores are parsed."""
+        self._row_cache.clear()
+        self._fields_sets.clear()
+        self._prices.clear()
 
     def check_xml_columns(self, elements: list) -> None:
         """
@@ -792,12 +804,34 @@ class BaseCrawler:
         self.check_columns(tags, fold_case=False)
 
     def parse_xml_product(self, elem: Any) -> Product:
+        children: dict[str, str] = {}
+        for child in elem:
+            tag = child.tag
+            if isinstance(tag, str) and tag not in children:
+                children[tag] = child.text or ""
+        bucket = self._row_cache.setdefault(("xml", *children), {})
+        key = "\x1f".join(children.values())
+        cached = bucket.get(key)
+        if cached is not None:
+            return cached
+        product = self._parse_xml_children(children)
+        bucket[key] = product
+        return product
+
+    @staticmethod
+    def _child_text(children: dict[str, str], names: list[str]) -> str:
+        for name in names:
+            if name in children:
+                return children[name]
+        return ""
+
+    def _parse_xml_children(self, children: dict[str, str]) -> Product:
         # Heterogeneous by design: prices, strings and flags all feed Product()
         data: dict[str, Any] = {}
         for field, names, _keys, is_required in self._price_specs:
-            value = self._xml_text(elem, names)
+            value = self._child_text(children, names)
             try:
-                data[field] = self.parse_price(value, is_required)
+                data[field] = self.cached_price(value, is_required)
             except ValueError as err:
                 tagname = "/".join(names) or field
                 logger.warning(
@@ -807,7 +841,7 @@ class BaseCrawler:
                 raise
 
         for field, names, _keys, is_required in self._field_specs:
-            value = self._xml_text(elem, names)
+            value = self._child_text(children, names)
             if not value and is_required:
                 tagname = "/".join(names) or field
                 raise ValueError(
@@ -816,13 +850,13 @@ class BaseCrawler:
             data[field] = value
 
         for field, names, _keys, is_required in self._bool_specs:
-            flag = self.parse_bool(self._xml_text(elem, names))
+            flag = self.parse_bool(self._child_text(children, names))
             if flag is None and is_required:
                 raise ValueError(f"Missing required field: {field}")
             data[field] = flag
 
         data = self.fix_product_data(data)
-        return Product(**data)
+        return self.slim(Product(**data))
 
     def parse_csv(self, content: str, delimiter: str = ",") -> list[Product]:
         """
@@ -847,13 +881,23 @@ class BaseCrawler:
 
         self.check_columns(reader.fieldnames)
 
+        row_cache = self._row_cache.setdefault(tuple(reader.fieldnames), {})
         products = []
         for row in reader:
             try:
-                product = self.parse_csv_row(row)
-            except Exception:
-                logger.exception(f"Failed to parse row: {row}")
-                continue
+                key = "\x1f".join(row.values())
+                product = row_cache.get(key)
+            except TypeError:
+                key = None
+                product = None
+            if product is None:
+                try:
+                    product = self.parse_csv_row(row)
+                except Exception:
+                    logger.exception(f"Failed to parse row: {row}")
+                    continue
+                if key is not None:
+                    row_cache[key] = self.slim(product)
             products.append(product)
 
         logger.debug(f"Parsed {len(products)} products from CSV")

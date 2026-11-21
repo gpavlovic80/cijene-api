@@ -202,7 +202,6 @@ class StudenacCrawler(BaseCrawler):
                 print(result.stdout.decode())
                 print(result.stderr.decode())
 
-            # Since 2026-11-20 the archive holds further zips, one per batch.
             for inner in sorted(temp_path.glob("*.zip")):
                 if inner == temp_zip:
                     continue

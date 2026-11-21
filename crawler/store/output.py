@@ -1,5 +1,6 @@
 import re
 from csv import DictWriter
+from csv import writer as csv_writer
 from decimal import Decimal
 from logging import getLogger
 from os import makedirs
@@ -62,47 +63,54 @@ def transform_products(
     product_map = {}
     price_list = []
 
-    def maybe(val: Decimal | None) -> Decimal | str:
-        return val if val is not None else ""
-
     for store in stores:
-        store_data = {
-            "store_id": store.store_id,
-            "type": store.store_type,
-            "address": store.street_address,
-            "city": normalize_city(store.city),
-            "zipcode": store.zipcode or "",
-        }
-        store_list.append(store_data)
-
+        store_list.append(_store_row(store))
         for product in store.items:
             key = f"{store.chain}:{product.product_id}"
             if key not in product_map:
-                product_map[key] = {
-                    "barcode": normalize_barcode(product.barcode) or key,
-                    "product_id": product.product_id,
-                    "name": product.product,
-                    "brand": product.brand,
-                    "category": product.category,
-                    "unit": product.unit,
-                    "quantity": product.quantity,
-                }
-            price_list.append(
-                {
-                    "store_id": store.store_id,
-                    "product_id": product.product_id,
-                    "price": product.price,
-                    "unit_price": maybe(product.unit_price),
-                    "best_price_30": maybe(product.best_price_30),
-                    "anchor_price": maybe(product.anchor_price),
-                    "special_price": maybe(product.special_price),
-                    "available": ""
-                    if product.available is None
-                    else int(product.available),
-                }
-            )
+                product_map[key] = _product_row(key, product)
+            price_list.append(_price_row(store, product))
 
     return store_list, list(product_map.values()), price_list
+
+
+def _maybe(val: Decimal | None) -> Decimal | str:
+    return val if val is not None else ""
+
+
+def _store_row(store: Store) -> dict:
+    return {
+        "store_id": store.store_id,
+        "type": store.store_type,
+        "address": store.street_address,
+        "city": normalize_city(store.city),
+        "zipcode": store.zipcode or "",
+    }
+
+
+def _product_row(key: str, product) -> dict:
+    return {
+        "barcode": normalize_barcode(product.barcode) or key,
+        "product_id": product.product_id,
+        "name": product.product,
+        "brand": product.brand,
+        "category": product.category,
+        "unit": product.unit,
+        "quantity": product.quantity,
+    }
+
+
+def _price_row(store: Store, product) -> dict:
+    return {
+        "store_id": store.store_id,
+        "product_id": product.product_id,
+        "price": product.price,
+        "unit_price": _maybe(product.unit_price),
+        "best_price_30": _maybe(product.best_price_30),
+        "anchor_price": _maybe(product.anchor_price),
+        "special_price": _maybe(product.special_price),
+        "available": "" if product.available is None else int(product.available),
+    }
 
 
 def normalize_whitespace(value: str) -> str:
@@ -167,16 +175,69 @@ def save_chain(chain_path: Path, stores: list[Store]):
     """
 
     makedirs(chain_path, exist_ok=True)
-    store_list, product_list, price_list = transform_products(stores)
+    store_list, product_list = transform_stores_and_products(stores)
 
-    # Sort data before writing to CSV
     store_list.sort(key=lambda x: str(x["store_id"]))
     product_list.sort(key=lambda x: str(x["product_id"]))
-    price_list.sort(key=lambda x: (str(x["store_id"]), str(x["product_id"])))
 
     save_csv(chain_path / "stores.csv", store_list, STORE_COLUMNS)
     save_csv(chain_path / "products.csv", product_list, PRODUCT_COLUMNS)
-    save_csv(chain_path / "prices.csv", price_list, PRICE_COLUMNS)
+    save_prices(chain_path / "prices.csv", stores)
+
+
+def transform_stores_and_products(
+    stores: list[Store],
+) -> tuple[list[dict], list[dict]]:
+    """Like transform_products, without building one dict per price row."""
+    store_list = []
+    product_map = {}
+    for store in stores:
+        store_list.append(_store_row(store))
+        for product in store.items:
+            key = f"{store.chain}:{product.product_id}"
+            if key not in product_map:
+                product_map[key] = _product_row(key, product)
+    return store_list, list(product_map.values())
+
+
+def save_prices(path: Path, stores: list[Store]):
+    """
+    Write prices.csv row by row, in the same order as sorting all price rows
+    by (store_id, product_id) would give.
+
+    Building every price row as a dict first cost several GB for the large
+    chains (Plodine: 6.2M rows).
+    """
+    by_store: dict[str, list[Store]] = {}
+    for store in stores:
+        by_store.setdefault(str(store.store_id), []).append(store)
+
+    if not any(store.items for store in stores):
+        logger.warning(f"No data to save at {path}, skipping")
+        return
+
+    def cell(v) -> str:
+        return normalize_whitespace(str(v).strip()) if v is not None else ""
+
+    formatted: dict[int, list[str]] = {}
+
+    with open(path, "w", newline="") as f:
+        writer = csv_writer(f)
+        writer.writerow(PRICE_COLUMNS)
+        for store_id in sorted(by_store):
+            rows = [
+                (store, product)
+                for store in by_store[store_id]
+                for product in store.items
+            ]
+            rows.sort(key=lambda sp: str(sp[1].product_id))
+            for store, product in rows:
+                cells = formatted.get(id(product))
+                if cells is None:
+                    row = _price_row(store, product)
+                    cells = [cell(row[c]) for c in PRICE_COLUMNS[1:]]
+                    formatted[id(product)] = cells
+                writer.writerow([cell(store.store_id), *cells])
 
 
 def copy_archive_info(path: Path):

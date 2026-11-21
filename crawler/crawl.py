@@ -121,6 +121,8 @@ def crawl_chain(chain: str, date: datetime.date, path: Path) -> CrawlResult:
         )
         return CrawlResult()
 
+    crawler.drop_caches()
+
     if crawler.blocked:
         logger.error(
             f"{chain} was blocked part-way through {date:%Y-%m-%d}: "

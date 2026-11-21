@@ -28,8 +28,6 @@ class DmCrawler(BaseCrawler):
     STORE_ID = "all"
     STORE_NAME = "DM"
 
-    # Used only for the CSV list (since 2026-11-17). The Excel list is read by
-    # parse_excel, which detects the header row by its own normalized names.
     PRICE_MAP = {
         "price": ("maloprodajna cijena", False),
         "unit_price": ("cijena za jedinicu mjere", False),
@@ -70,7 +68,6 @@ class DmCrawler(BaseCrawler):
         # Match date in format DD.MM.YYYY where D or M can be single-digit
         date_match = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", title)
         if not date_match:
-            # Since 2026-11-17: "..._ROBA_1_20261117_1034" (YYYYMMDD_HHMM)
             compact = re.search(r"_(\d{4})(\d{2})(\d{2})_\d{4}$", title)
             if not compact:
                 raise ValueError(f"Could not extract date from title: {title}")

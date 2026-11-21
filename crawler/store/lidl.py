@@ -39,7 +39,12 @@ class LidlCrawler(BaseCrawler):
     PRICE_MAP = {
         "price": (["MALOPRODAJNA_CIJENA", "MALOPRODAJNA_CIJENA_ROBE"], False),
         "unit_price": (
-            ["CIJENA_ZA_JEDINICU_MJERE", "CIJENA_ZA_JEDINICIN_MJERE_ROBE"], False
+            [
+                "CIJENA_ZA_JEDINICU_MJERE",
+                "CIJENA_ZA_JEDINICIN_MJERE",
+                "CIJENA_ZA_JEDINICIN_MJERE_ROBE",
+            ],
+            False,
         ),
         "special_price": ("MPC_ZA_VRIJEME_POSEBNOG_OBLIKA_PRODAJE", False),
         "anchor_price": (ANCHOR_PRICE_COLUMN, False),
@@ -60,7 +65,11 @@ class LidlCrawler(BaseCrawler):
 
     REQUIRED_COLUMNS = [
         ["MALOPRODAJNA_CIJENA", "MALOPRODAJNA_CIJENA_ROBE"],
-        ["CIJENA_ZA_JEDINICU_MJERE", "CIJENA_ZA_JEDINICIN_MJERE_ROBE"],
+        [
+            "CIJENA_ZA_JEDINICU_MJERE",
+            "CIJENA_ZA_JEDINICIN_MJERE",
+            "CIJENA_ZA_JEDINICIN_MJERE_ROBE",
+        ],
         ["NAZIV", "NAZIV_ROBE"],
         ["ŠIFRA", "SIFRA_ROBE"],
         ["MARKA", "MARKA_ROBE"],
@@ -135,8 +144,6 @@ class LidlCrawler(BaseCrawler):
         if "Nije_bilo_u_prodaji" in anchor_price:
             row[self.ANCHOR_PRICE_COLUMN] = None
 
-        # Since 2026-11-20 the unit is "g (1kg)" and the quantity is in the
-        # bracketed base unit ("0,08"), instead of a ready label like "80g".
         unit = (row.get("JEDINICA_MJERE") or "").strip()
         quantity = (row.get("NETO_KOLICINA") or "").strip()
         base = self.BASE_UNIT_PATTERN.search(unit)

@@ -274,7 +274,7 @@ class KauflandCrawler(BaseCrawler):
         product = super().parse_csv_row(row)
 
         if anchor_date:
-            product.anchor_price_date = anchor_date
+            product = product.model_copy(update={"anchor_price_date": anchor_date})
 
         return product
 
