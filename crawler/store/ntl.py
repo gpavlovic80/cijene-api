@@ -28,6 +28,10 @@ class NtlCrawler(BaseCrawler):
         r"(?P<store_type>[^_]+)_(?P<street_address>.+)_(?P<city>[^_]+)_(?P<store_id>\d+)_\d+_\d{8}_\d{2}_\d{2}_\d{2}\.csv$"
     )
 
+    CURRENT_STORE_FILENAME_PATTERN = re.compile(
+        r"\d{11}_(?P<store_type>[^_]+)_(?P<street_address>.+)_(?P<city>[^_]+)_(?P<store_id>\d+)_cjenik_robe_\d+_(?P<date>\d{8})_\d{4}\.csv$"
+    )
+
     # Publication date (DDMMYYYY) and time from the same filename. Used to check
     # that the index really served the date we asked for, since the date is a
     # query parameter and a silently ignored one would file another day's prices
@@ -119,12 +123,17 @@ class NtlCrawler(BaseCrawler):
         Supermarket_Ljudevita Gaja 1_DUGA RESA_10103_263_25052025_07_22_36.csv
         is 25.05.2025. Returns None if the filename doesn't carry a usable date.
         """
-        match = self.FILENAME_DATE_PATTERN.search(unquote(os.path.basename(url)))
-        if not match:
+        filename = unquote(os.path.basename(url))
+
+        if match := self.CURRENT_STORE_FILENAME_PATTERN.match(filename):
+            value, date_format = match.group("date"), "%Y%m%d"
+        elif match := self.FILENAME_DATE_PATTERN.search(filename):
+            value, date_format = match.group(1), "%d%m%Y"
+        else:
             return None
 
         try:
-            return datetime.datetime.strptime(match.group(1), "%d%m%Y").date()
+            return datetime.datetime.strptime(value, date_format).date()
         except ValueError:
             return None
 
@@ -145,7 +154,9 @@ class NtlCrawler(BaseCrawler):
 
         filename = unquote(os.path.basename(url))
 
-        match = self.STORE_FILENAME_PATTERN.match(filename)
+        match = self.CURRENT_STORE_FILENAME_PATTERN.match(
+            filename
+        ) or self.STORE_FILENAME_PATTERN.match(filename)
         if not match:
             raise ValueError(f"Invalid CSV filename format for NTL: {filename}")
 
