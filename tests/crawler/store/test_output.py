@@ -31,14 +31,25 @@ def _store() -> Store:
     )
 
 
-def test_available_is_a_price_column():
-    assert PRICE_COLUMNS[-1] == "available"
+def test_known_price_columns_keep_their_order():
+    # prices.csv is a public format: new columns go at the end, existing
+    # ones are never removed or reordered.
+    assert PRICE_COLUMNS[:8] == [
+        "store_id",
+        "product_id",
+        "price",
+        "unit_price",
+        "best_price_30",
+        "anchor_price",
+        "special_price",
+        "available",
+    ]
 
 
 def test_price_rows_carry_availability():
     _, _, prices = transform_products([_store()])
 
-    assert [p["available"] for p in prices] == [1, 0, ""]
+    assert [str(p["available"]) for p in prices] == ["1", "0", ""]
 
 
 def test_csv_writes_one_zero_and_empty(tmp_path):
