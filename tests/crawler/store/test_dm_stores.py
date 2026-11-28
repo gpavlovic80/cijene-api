@@ -36,3 +36,24 @@ def test_cijene_ostaju_jedna_kopija_pod_all(tmp_path):
     assert len(cijene) == 1 and cijene[0].startswith("all,")
     ducani = (tmp_path / "stores.csv").read_text(encoding="utf-8").splitlines()[1:]
     assert sorted(r.split(",")[0] for r in ducani) == ["156", "157", "all"]
+
+
+def test_pad_popisa_ducana_ne_rusi_cjenik(monkeypatch):
+    import datetime
+
+    c = DmCrawler()
+    indeks = json.dumps({"mainData": [{"type": "CMDownload", "data": {
+        "headline": "Cjenik 28.11.2026", "linkTarget": "https://dm.test/cjenik.csv"}}]})
+    cjenik = ("naziv;šifra;marka;neto količina;jedinica mjere;maloprodajna cijena;"
+              "cijena za jedinicu mjere;barkod;kategorija proizvoda\n"
+              "Pasta;1;X;75 ml;kom;1,00;13,33;3800000000001;\n").encode("utf-8")
+
+    def fetch_text(url, *a, **k):
+        if url == c.STORES_URL:
+            raise OSError("lokator ne radi")
+        return indeks
+
+    monkeypatch.setattr(c, "fetch_text", fetch_text)
+    monkeypatch.setattr(c, "fetch_binary", lambda url, fp, *a, **k: fp.write(cjenik))
+    ducani = c.get_all_products(datetime.date(2026, 11, 28))
+    assert [(d.store_id, len(d.items)) for d in ducani] == [("all", 1)]
