@@ -20,6 +20,8 @@ STORE_COLUMNS = [
     "address",
     "city",
     "zipcode",
+    "lat",
+    "lon",
 ]
 
 PRODUCT_COLUMNS = [
@@ -85,6 +87,8 @@ def _store_row(store: Store) -> dict:
         "address": store.street_address,
         "city": normalize_city(store.city),
         "zipcode": store.zipcode or "",
+        "lat": "" if store.lat is None else store.lat,
+        "lon": "" if store.lon is None else store.lon,
     }
 
 

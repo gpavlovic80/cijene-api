@@ -49,3 +49,19 @@ def test_csv_writes_one_zero_and_empty(tmp_path):
     lines = (tmp_path / "prices.csv").read_text().splitlines()
     assert lines[0].endswith(",available")
     assert [line.rsplit(",", 1)[1] for line in lines[1:]] == ["1", "0", ""]
+
+
+def test_stores_csv_nosi_koordinate_kad_postoje(tmp_path):
+    from crawler.store.models import Store
+    from crawler.store.output import save_chain
+
+    s1 = Store(chain="dm", store_id="156", name="dm", store_type="store",
+               city="Osijek", street_address="Trg 1", lat=45.5531, lon=18.6955)
+    s2 = Store(chain="dm", store_id="157", name="dm", store_type="store",
+               city="Osijek", street_address="Trg 2")
+    save_chain(tmp_path, [s1, s2])
+
+    retci = (tmp_path / "stores.csv").read_text(encoding="utf-8").splitlines()
+    assert retci[0] == "store_id,type,address,city,zipcode,lat,lon"
+    assert retci[1].endswith(",45.5531,18.6955")
+    assert retci[2].endswith(",,")

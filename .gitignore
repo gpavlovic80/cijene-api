@@ -18,3 +18,4 @@ output/
 
 # Configuration
 .env
+enrichment/bipa-koordinate.csv
