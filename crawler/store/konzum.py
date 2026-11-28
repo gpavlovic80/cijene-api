@@ -105,12 +105,17 @@ class KonzumCrawler(BaseCrawler):
         soup = BeautifulSoup(content, "html.parser")
 
         urls = []
-        csv_links = soup.select("a[format='csv']")
+        csv_links = soup.select("a[format='csv']") or [
+            a for a in soup.select("a[href]") if a["href"].lower().endswith(".csv")
+        ]
 
         for link in csv_links:
             href = link.get("href")
-            if href:
-                urls.append(f"{self.BASE_URL}{href}")
+            if not href:
+                continue
+            url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
+            if url not in urls:
+                urls.append(url)
 
         return list(set(urls))
 
@@ -130,6 +135,9 @@ class KonzumCrawler(BaseCrawler):
         parsed_url = urllib.parse.urlparse(url)
         query_params = urllib.parse.parse_qs(parsed_url.query)
         title = urllib.parse.unquote(query_params.get("title", [""])[0])
+        if not title and parsed_url.path.lower().endswith(".csv"):
+            name = urllib.parse.unquote(parsed_url.path.rsplit("/", 1)[-1])[:-4]
+            title = re.sub(r"^\d{8}-", "", name)
         title = title.replace("_", " ")
 
         if not title:
