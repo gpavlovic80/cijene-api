@@ -25,13 +25,19 @@ def km(a: tuple[float, float], b: tuple[float, float]) -> float:
 def nominatim(upit: str) -> Tocka:
     r = httpx.get(
         URL,
-        params={"q": upit, "format": "json", "limit": 1, "countrycodes": "hr"},
+        params={"q": upit, "format": "json", "limit": 5, "countrycodes": "hr"},
         headers={"User-Agent": USER_AGENT},
         timeout=20,
     )
     r.raise_for_status()
-    nadeno = r.json()
-    return (float(nadeno[0]["lat"]), float(nadeno[0]["lon"])) if nadeno else None
+    return najbolji(r.json())
+
+
+def najbolji(nadeno: list[dict]) -> Tocka:
+    if not nadeno:
+        return None
+    n = next((n for n in nadeno if n.get("addresstype") in ("city", "town")), nadeno[0])
+    return (float(n["lat"]), float(n["lon"]))
 
 
 class Geokoder:

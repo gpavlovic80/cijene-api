@@ -38,3 +38,15 @@ def test_ista_ulica_u_drugom_mjestu_daje_tocku_grada(tmp_path):
     g = Geokoder(tmp_path / "k.csv", trazi=tocke.get, pauza=0)
     assert g.tocka("Trg Ante Starcevica 6", "Osijek") == (45.55, 18.69)
     assert g.tocka("Kapucinska 1", "Osijek") == (45.56, 18.68)
+
+
+def test_grad_prije_istoimenog_sela():
+    from crawler.store.geokod import najbolji
+
+    nadeno = [
+        {"lat": "45.350", "lon": "13.909", "addresstype": "village"},
+        {"lat": "44.990", "lon": "14.902", "addresstype": "town"},
+    ]
+    assert najbolji(nadeno) == (44.990, 14.902)
+    assert najbolji(nadeno[:1]) == (45.350, 13.909)
+    assert najbolji([]) is None
