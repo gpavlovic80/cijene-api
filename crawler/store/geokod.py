@@ -30,12 +30,14 @@ def nominatim(upit: str) -> Tocka:
         timeout=20,
     )
     r.raise_for_status()
-    return najbolji(r.json())
+    return najbolji(r.json(), grad=upit.count(",") == 1)
 
 
-def najbolji(nadeno: list[dict]) -> Tocka:
+def najbolji(nadeno: list[dict], grad: bool) -> Tocka:
     if not nadeno:
         return None
+    if not grad:
+        return (float(nadeno[0]["lat"]), float(nadeno[0]["lon"]))
     n = next((n for n in nadeno if n.get("addresstype") in ("city", "town")), nadeno[0])
     return (float(n["lat"]), float(n["lon"]))
 

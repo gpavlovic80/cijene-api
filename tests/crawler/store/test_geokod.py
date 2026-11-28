@@ -47,9 +47,9 @@ def test_grad_prije_istoimenog_sela():
         {"lat": "45.350", "lon": "13.909", "addresstype": "village"},
         {"lat": "44.990", "lon": "14.902", "addresstype": "town"},
     ]
-    assert najbolji(nadeno) == (44.990, 14.902)
-    assert najbolji(nadeno[:1]) == (45.350, 13.909)
-    assert najbolji([]) is None
+    assert najbolji(nadeno, grad=True) == (44.990, 14.902)
+    assert najbolji(nadeno[:1], grad=True) == (45.350, 13.909)
+    assert najbolji([], grad=True) is None
 
 
 def test_mrezna_greska_se_ne_pamti(tmp_path):
@@ -64,3 +64,23 @@ def test_mrezna_greska_se_ne_pamti(tmp_path):
     g = Geokoder(tmp_path / "k.csv", trazi=trazi, pauza=0)
     g._pitaj("Kneza Trpimira 14, Osijek, Hrvatska")
     assert g._pitaj("Kneza Trpimira 14, Osijek, Hrvatska") == (45.56, 18.69)
+
+
+def test_upit_ulice_ostaje_na_ulici_i_kad_je_grad_medu_pogocima(monkeypatch):
+    import crawler.store.geokod as geokod
+
+    pogoci = [
+        {"lat": "45.5500", "lon": "18.6926", "addresstype": "road"},
+        {"lat": "45.5548", "lon": "18.6953", "addresstype": "city"},
+    ]
+
+    class Odgovor:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return pogoci
+
+    monkeypatch.setattr(geokod.httpx, "get", lambda *a, **k: Odgovor())
+    assert geokod.nominatim("Kneza Trpimira 14, Osijek, Hrvatska") == (45.55, 18.6926)
+    assert geokod.nominatim("Osijek, Hrvatska") == (45.5548, 18.6953)
