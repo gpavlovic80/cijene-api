@@ -1,5 +1,6 @@
 import csv
 import logging
+import math
 import time
 from pathlib import Path
 from typing import Callable, Optional
@@ -10,8 +11,15 @@ logger = logging.getLogger(__name__)
 
 URL = "https://nominatim.openstreetmap.org/search"
 USER_AGENT = "cijene-api-crawler/1.0"
+MAX_KM_FROM_CITY = 15
 
 Tocka = Optional[tuple[float, float]]
+
+
+def km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    dlat = math.radians(a[0] - b[0])
+    dlon = math.radians(a[1] - b[1]) * math.cos(math.radians((a[0] + b[0]) / 2))
+    return 6371 * math.hypot(dlat, dlon)
 
 
 def nominatim(upit: str) -> Tocka:
@@ -47,7 +55,12 @@ class Geokoder:
         return self.poznato[upit]
 
     def tocka(self, ulica: str, grad: str) -> Tocka:
-        return self._pitaj(f"{ulica}, {grad}, Hrvatska") or self._pitaj(f"{grad}, Hrvatska")
+        adresa = self._pitaj(f"{ulica}, {grad}, Hrvatska")
+        centar = self._pitaj(f"{grad}, Hrvatska")
+        if adresa and centar and km(adresa, centar) > MAX_KM_FROM_CITY:
+            logger.warning(f"geokod: '{ulica}, {grad}' is {km(adresa, centar):.0f} km from the city, using the city")
+            return centar
+        return adresa or centar
 
     def spremi(self) -> None:
         self.kes.parent.mkdir(parents=True, exist_ok=True)
