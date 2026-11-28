@@ -67,3 +67,9 @@ def test_gratis_i_kuponi_bez_cijene_se_preskacu_tiho(caplog):
     artikli = BipaCrawler().parse_price_list(s_nulom)
     assert [a.product_id for a in artikli] == ["100628", "200001"]
     assert not [r for r in caplog.records if r.levelname in ("WARNING", "ERROR")]
+
+
+def test_cjenik_s_jednim_retkom_zaglavlja():
+    samo_englesko = CSV.split("\n", 1)[1]
+    artikli = BipaCrawler().parse_price_list(samo_englesko)
+    assert [a.product_id for a in artikli] == ["100628", "200001"]

@@ -90,7 +90,9 @@ class BipaCrawler(BaseCrawler):
         )
 
     def parse_price_list(self, text: str) -> list[Product]:
-        lines = text.splitlines()[1:]
+        lines = text.splitlines()
+        if len(lines) > 1 and lines[1].lower().startswith("filiale;"):
+            lines = lines[1:]
         rows = [l.split(";", 1)[1] if ";" in l else l for l in lines]
         priced = rows[:1] + [r for r in rows[1:] if not _zero_price(r)]
         if len(priced) < len(rows):
