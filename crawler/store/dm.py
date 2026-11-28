@@ -23,6 +23,7 @@ class DmCrawler(BaseCrawler):
     BASE_URL = "https://www.dm.hr"
     CONTENT_BASE_URL = "https://content.services.dmtech.com/rootpage-dm-shop-hr-hr"
     INDEX_URL = f"{CONTENT_BASE_URL}/novo/promocije/nove-oznake-cijena-i-vazeci-cjenik-u-dm-u-2906632?mrclx=false"
+    STORES_URL = "https://store-data-service.services.dmtech.com/stores/bbox/46.6,13.4,42.3,19.5"
 
     # DM has global prices, not per-store prices
     STORE_ID = "all"
@@ -54,6 +55,28 @@ class DmCrawler(BaseCrawler):
         "jedinica mjere",
         "kategorija proizvoda",
     ]
+
+    def parse_stores(self, json_text: str) -> list[Store]:
+        stores = []
+        for s in json.loads(json_text).get("stores", []):
+            if s.get("countryCode") != "HR" or not s.get("storeNumber"):
+                continue
+            address = s.get("address") or {}
+            location = s.get("location") or {}
+            stores.append(
+                Store(
+                    chain=self.CHAIN,
+                    store_id=str(s["storeNumber"]),
+                    name=self.STORE_NAME,
+                    store_type="store",
+                    city=address.get("city", ""),
+                    street_address=address.get("street", ""),
+                    zipcode=address.get("zip", ""),
+                    lat=location.get("lat"),
+                    lon=location.get("lon"),
+                )
+            )
+        return stores
 
     def parse_date_from_title(self, title: str) -> datetime.date:
         """
@@ -323,7 +346,13 @@ class DmCrawler(BaseCrawler):
             items=products,
         )
 
-        return [store]
+        try:
+            shops = self.parse_stores(self.fetch_text(self.STORES_URL))
+        except Exception as err:
+            logger.warning(f"dm store list failed, prices kept without stores: {err}")
+            shops = []
+        logger.info(f"dm: {len(shops)} stores in HR")
+        return [store, *shops]
 
 
 if __name__ == "__main__":
