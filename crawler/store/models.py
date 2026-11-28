@@ -53,6 +53,8 @@ class Store(BaseModel):
     city: str  # City location
     street_address: str  # Street address
     zipcode: str = ""  # Postal code (empty default if not available)
+    lat: Optional[float] = None
+    lon: Optional[float] = None
     items: List[Product] = Field(default_factory=list)  # Products in this store
 
     def __str__(self):
