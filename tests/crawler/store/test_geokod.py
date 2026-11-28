@@ -50,3 +50,17 @@ def test_grad_prije_istoimenog_sela():
     assert najbolji(nadeno) == (44.990, 14.902)
     assert najbolji(nadeno[:1]) == (45.350, 13.909)
     assert najbolji([]) is None
+
+
+def test_mrezna_greska_se_ne_pamti(tmp_path):
+    pokusaji = []
+
+    def trazi(upit):
+        pokusaji.append(upit)
+        if len(pokusaji) == 1:
+            raise OSError("mreza")
+        return (45.56, 18.69)
+
+    g = Geokoder(tmp_path / "k.csv", trazi=trazi, pauza=0)
+    g._pitaj("Kneza Trpimira 14, Osijek, Hrvatska")
+    assert g._pitaj("Kneza Trpimira 14, Osijek, Hrvatska") == (45.56, 18.69)
