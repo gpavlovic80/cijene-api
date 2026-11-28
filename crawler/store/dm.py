@@ -1,4 +1,6 @@
+import csv
 import datetime
+import io
 import json
 import logging
 import re
@@ -198,6 +200,23 @@ class DmCrawler(BaseCrawler):
             "Could not detect Excel columns, DM file format may have changed"
         )
 
+    def parse_price_list(self, text: str) -> list[Product]:
+        rows = list(csv.reader(io.StringIO(text), delimiter=";"))
+        if not rows:
+            return []
+        header = [self.strip_diacritics(c.strip().lower()) for c in rows[0]]
+        if "poseban oblik prodaje" in header:
+            i = header.index("poseban oblik prodaje")
+            kept = [rows[0]] + [
+                r for r in rows[1:] if len(r) <= i or r[i].strip().lower() != "rasprodaja"
+            ]
+            if len(kept) < len(rows):
+                logger.info(f"dm: skipped {len(rows) - len(kept)} clearance rows")
+            out = io.StringIO()
+            csv.writer(out, delimiter=";", lineterminator="\n").writerows(kept)
+            text = out.getvalue()
+        return self.parse_csv(text, delimiter=";")
+
     @staticmethod
     def map_columns(row: Any, columns: list) -> dict[str, Any]:
         """
@@ -326,7 +345,7 @@ class DmCrawler(BaseCrawler):
 
         if excel_url.lower().endswith(".csv"):
             text = excel_data.decode("utf-8-sig")
-            products = self.parse_csv(text, delimiter=";")
+            products = self.parse_price_list(text)
         else:
             products = self.parse_excel(excel_data)
 
