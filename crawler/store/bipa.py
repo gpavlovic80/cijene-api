@@ -1,11 +1,13 @@
 import datetime
 import logging
 import re
+from pathlib import Path
 from typing import Any
 
 from bs4 import BeautifulSoup
 
 from crawler.store.cities import _city_map, _key, normalize_city
+from crawler.store.geokod import Geokoder
 from crawler.store.models import Product, Store
 
 from .base import BaseCrawler
@@ -30,6 +32,7 @@ class BipaCrawler(BaseCrawler):
     CHAIN = "bipa"
     BASE_URL = "https://bipa.hr"
     INDEX_URL = f"{BASE_URL}/cjenici/"
+    GEO_CACHE = Path(__file__).parents[2] / "enrichment" / "bipa-koordinate.csv"
 
     PRICE_MAP = {
         "price": ("retail_price", True),
@@ -109,12 +112,17 @@ class BipaCrawler(BaseCrawler):
             logger.info(f"Bipa: no price lists for {date}")
             return []
         stores = []
+        geo = Geokoder(self.GEO_CACHE)
         for url, label in files:
             try:
                 store = self.parse_store_label(label)
+                tocka = geo.tocka(store.street_address, store.city)
+                if tocka:
+                    store.lat, store.lon = tocka
                 store.items = self.parse_price_list(self.fetch_text(url, encodings=[self.ENCODING]))
             except Exception as err:
                 logger.warning(f"Bipa: skipping {label}: {err}")
                 continue
             stores.append(store)
+        geo.spremi()
         return stores
