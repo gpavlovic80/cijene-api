@@ -43,8 +43,15 @@ def najbolji(nadeno: list[dict], grad: bool) -> Tocka:
 
 
 class Geokoder:
-    def __init__(self, kes: Path, trazi: Callable[[str], Tocka] = nominatim, pauza: float = 1.1):
+    def __init__(
+        self,
+        kes: Path,
+        trazi: Callable[[str], Tocka] = nominatim,
+        pauza: float = 1.1,
+        spremi_svakih: int = 50,
+    ):
         self.kes, self.trazi, self.pauza = Path(kes), trazi, pauza
+        self.spremi_svakih, self.novih = spremi_svakih, 0
         self.poznato: dict[str, Tocka] = {}
         if self.kes.exists():
             with self.kes.open(encoding="utf-8", newline="") as f:
@@ -60,6 +67,9 @@ class Geokoder:
                 return None
             finally:
                 time.sleep(self.pauza)
+            self.novih += 1
+            if self.novih % self.spremi_svakih == 0:
+                self.spremi()
         return self.poznato[upit]
 
     def tocka(self, ulica: str, grad: str) -> Tocka:

@@ -84,3 +84,19 @@ def test_upit_ulice_ostaje_na_ulici_i_kad_je_grad_medu_pogocima(monkeypatch):
     monkeypatch.setattr(geokod.httpx, "get", lambda *a, **k: Odgovor())
     assert geokod.nominatim("Kneza Trpimira 14, Osijek, Hrvatska") == (45.55, 18.6926)
     assert geokod.nominatim("Osijek, Hrvatska") == (45.5548, 18.6953)
+
+
+def test_kes_se_sprema_usput(tmp_path):
+    kes = tmp_path / "k.csv"
+    g = Geokoder(kes, trazi=lambda u: (45.0, 18.0), pauza=0, spremi_svakih=2)
+    g._pitaj("A 1, Osijek, Hrvatska")
+    g._pitaj("B 2, Osijek, Hrvatska")
+    g._pitaj("C 3, Osijek, Hrvatska")
+
+    def ne_pitaj(upit):
+        raise AssertionError(upit)
+
+    g2 = Geokoder(kes, trazi=ne_pitaj, pauza=0)
+    assert g2._pitaj("A 1, Osijek, Hrvatska") == (45.0, 18.0)
+    assert g2._pitaj("B 2, Osijek, Hrvatska") == (45.0, 18.0)
+    assert "C 3, Osijek, Hrvatska" not in g2.poznato
