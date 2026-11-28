@@ -7,6 +7,7 @@ from time import time
 from typing import List
 
 from crawler.store.base import CrawlerBlocked
+from crawler.store.bipa import BipaCrawler
 from crawler.store.boso import BosoCrawler
 from crawler.store.branka import BrankaCrawler
 from crawler.store.brodokomerc import BrodokomercCrawler
@@ -50,6 +51,7 @@ CRAWLERS = {
     KauflandCrawler.CHAIN: KauflandCrawler,
     EurospinCrawler.CHAIN: EurospinCrawler,
     DmCrawler.CHAIN: DmCrawler,
+    BipaCrawler.CHAIN: BipaCrawler,
     KtcCrawler.CHAIN: KtcCrawler,
     MetroCrawler.CHAIN: MetroCrawler,
     TrgocentarCrawler.CHAIN: TrgocentarCrawler,
