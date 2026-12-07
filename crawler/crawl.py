@@ -24,6 +24,7 @@ from crawler.store.ktc import KtcCrawler
 from crawler.store.lidl import LidlCrawler
 from crawler.store.lorenco import LorencoCrawler
 from crawler.store.metro import MetroCrawler
+from crawler.store.mueller import MuellerCrawler
 from crawler.store.ntl import NtlCrawler
 from crawler.store.output import copy_archive_info, create_archive, save_chain
 from crawler.store.plodine import PlodineCrawler
@@ -52,6 +53,7 @@ CRAWLERS = {
     EurospinCrawler.CHAIN: EurospinCrawler,
     DmCrawler.CHAIN: DmCrawler,
     BipaCrawler.CHAIN: BipaCrawler,
+    MuellerCrawler.CHAIN: MuellerCrawler,
     KtcCrawler.CHAIN: KtcCrawler,
     MetroCrawler.CHAIN: MetroCrawler,
     TrgocentarCrawler.CHAIN: TrgocentarCrawler,
