@@ -216,7 +216,8 @@ class MuellerCrawler(BaseCrawler):
 
         The city follows the last house number ("bb" for none), and a single
         letter right after the number still belongs to it. A neighbourhood
-        after a known city ("Zagreb Buzin") is dropped.
+        after a known city ("Zagreb Buzin") is dropped. "Ul." is spelled out,
+        since Nominatim does not find "Ul. Svetog Leopolda Bogdana Mandića 7".
         """
         words = address.split()
         last = max(
@@ -238,7 +239,8 @@ class MuellerCrawler(BaseCrawler):
             (k for k in range(len(city_words), 0, -1) if _key(" ".join(city_words[:k])) in cities),
             len(city_words),
         )
-        return " ".join(street), normalize_city(" ".join(city_words[:n]))
+        street_text = re.sub(r"\b([Uu])l\.", r"\1lica", " ".join(street))
+        return street_text, normalize_city(" ".join(city_words[:n]))
 
     def parse_store(self, store_id: str, address: str) -> Store:
         street, city = self.split_address(address)

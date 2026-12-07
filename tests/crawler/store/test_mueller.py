@@ -50,6 +50,8 @@ def test_po_ducanu_najnoviji_cjenik_trazenog_dana():
     ("Dr. Franje Tuđmana 82 Biograd na moru", ("Dr. Franje Tuđmana 82", "Biograd na Moru")),
     ("Avenija Većeslava Holjevca 62 Zagreb Buzin", ("Avenija Većeslava Holjevca 62", "Zagreb")),
     ("Ulica 144. brigade Hrvatske vojske 5 Sesvete", ("Ulica 144. brigade Hrvatske vojske 5", "Sesvete")),
+    ("Ul. Svetog Leopolda Bogdana Mandića 7 Osijek", ("Ulica Svetog Leopolda Bogdana Mandića 7", "Osijek")),
+    ("Vrsanska ul. 18 A Krk", ("Vrsanska ulica 18 A", "Krk")),
 ])
 def test_ulica_i_grad_iz_imena_datoteke(adresa, ocekivano):
     assert MuellerCrawler.split_address(adresa) == ocekivano
